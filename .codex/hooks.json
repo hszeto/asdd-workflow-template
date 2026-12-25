@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "d=$(jq -r '.cwd // empty'); b=$(git -C \"${d:-.}\" branch --show-current 2>/dev/null); { [ \"$b\" = \"main\" ] || [ \"$b\" = \"master\" ]; } && jq -nc --arg b \"$b\" --arg msg 'You are editing a file on the default branch. The ASDD workflow requires asking whether that is intentional, and suggesting a branch name, before implementing. Stop and ask the user before continuing.' '{hookSpecificOutput:{hookEventName:\"PreToolUse\",additionalContext:$msg},systemMessage:(\"Editing on \\($b) - consider branching first.\")}'; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,22 +1,24 @@
 ---
-description: Phase 0 + Phase 1 of ASDD — orient in the codebase, then write a feature spec for review.
+name: feature-spec
+description: Phase 0 + Phase 1 of ASDD — orient in the codebase, then write a feature spec for review. Run only when the user asks for it.
 argument-hint: Feature description
+disable-model-invocation: true
 ---
 
-# /feature-spec $ARGUMENTS
+# /feature-spec
 
 Follow the `asdd` skill's phase structure. This command covers **Phase 0 (Orient)**
 and **Phase 1 (Feature Spec)** only. Do not proceed to planning or implementation.
 
 ## 1. Orient (Phase 0)
 
-Read `CLAUDE.md` if it exists, plus the existing code relevant to this
+Read `AGENTS.md` if it exists, plus the existing code relevant to this
 requirement — don't assume patterns from memory; confirm them by reading the
 actual files.
 
 ## 2. Write the feature spec (Phase 1)
 
-Requirement: "$ARGUMENTS"
+Requirement: the text the user gave with this command.
 
 Write the spec to `ai/feature-specs/<name>.md`, where `<name>` is a short
 kebab-case slug derived from the requirement.
@@ -57,12 +59,13 @@ rather than guessing — do not invent acceptance criteria to fill the section.
 
 ## 3. Review page
 
-Resolve `REVIEW` first: `.claude/scripts/review.py` if this project has it,
-otherwise `~/.claude/scripts/review.py`. Then run these in Bash:
+Resolve `REVIEW` first: `.agents/scripts/review.py` if this project has it,
+otherwise `~/.agents/scripts/review.py`. Then run these in the shell:
 
 1. `python3 $REVIEW render ai/feature-specs/<name>.md`
-2. `python3 $REVIEW serve ai/feature-specs/<name>.html --once`, in the background
-   (`run_in_background`).
+2. `python3 $REVIEW serve ai/feature-specs/<name>.html --once`.
+   - Claude Code: run it in the background (`run_in_background`).
+   - Codex: run it in the foreground; the session waits until the user saves.
 
 Do not write HTML yourself or publish an artifact. The page comes only from the
 script.

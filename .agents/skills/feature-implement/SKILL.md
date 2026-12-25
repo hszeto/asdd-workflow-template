@@ -1,9 +1,11 @@
 ---
-description: Phases 3-6 of ASDD — implement an approved plan one checkpoint at a time, verifying each before handing it over to commit.
+name: feature-implement
+description: Phases 3-6 of ASDD — implement an approved plan one checkpoint at a time, verifying each before handing it over to commit. Run only when the user asks for it.
 argument-hint: Plan md file
+disable-model-invocation: true
 ---
 
-# /feature-implement $ARGUMENTS
+# /feature-implement
 
 Follow the `asdd` skill's phase structure. This command covers **Phase 3
 (Implement)** through **Phase 6 (Manual Test Instructions)**. It does not write
@@ -21,7 +23,7 @@ Before anything else, check for an unsaved review:
 
 ## 1. Locate the approved plan
 
-`$ARGUMENTS` is a feature name, slug, or path identifying which plan to
+The text the user gave with this command is a feature name, slug, or path identifying which plan to
 implement. Search `ai/plans/` for a matching file.
 
 If no matching plan exists, stop and tell the user — do not implement from a
@@ -34,7 +36,7 @@ to run `/feature-plan` first.
 **Confirm it is a plan, not a spec.** These are easy to conflate — same slug,
 adjacent directories. A plan lives in `ai/plans/` and its first line is
 `# Plan: <name>`; a spec lives in `ai/feature-specs/` and its first line is
-`# Feature Spec: <name>`. If `$ARGUMENTS` resolves to a spec — by path, or
+`# Feature Spec: <name>`. If that text resolves to a spec — by path, or
 because the file opens with `# Feature Spec:` — do **not** implement from it.
 Look for the matching plan under `ai/plans/` by the same slug. If no plan
 exists, stop and tell the user to run `/feature-plan` first. A spec says what

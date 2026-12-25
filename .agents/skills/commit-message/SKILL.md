@@ -1,5 +1,7 @@
 ---
-description: Phase 7 of ASDD — generate a commit message, summary, and PR description from the current diff.
+name: commit-message
+description: Phase 7 of ASDD — generate a commit message, summary, and PR description from the current diff. Run only when the user asks for it.
+disable-model-invocation: true
 ---
 
 # /commit-message
