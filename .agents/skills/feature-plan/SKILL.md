@@ -1,9 +1,11 @@
 ---
-description: Phase 2 of ASDD — research and write an implementation plan for an approved feature spec.
+name: feature-plan
+description: Phase 2 of ASDD — research and write an implementation plan for an approved feature spec. Run only when the user asks for it.
 argument-hint: feature-spec md file
+disable-model-invocation: true
 ---
 
-# /feature-plan $ARGUMENTS
+# /feature-plan
 
 Follow the `asdd` skill's phase structure. This command covers **Phase 2 (Plan)**
 only. Do not begin implementation.
@@ -20,7 +22,7 @@ Before anything else, check for an unsaved review:
 
 ## 1. Locate the approved spec
 
-`$ARGUMENTS` is a feature name or note identifying which spec to plan for.
+The text the user gave with this command is a feature name or note identifying which spec to plan for.
 Search `ai/feature-specs/` for a matching file.
 
 If no matching spec exists, stop and tell the user — do not plan from an
@@ -38,7 +40,7 @@ no Open Questions section, or it is already resolved, proceed.
 ## 2. Research
 
 Explore the actual code relevant to this feature (don't rely on memory of the
-codebase). Confirm assumptions against `CLAUDE.md` if present, and check what
+codebase). Confirm assumptions against `AGENTS.md` if present, and check what
 test/lint/build tooling actually exists in this project before assuming it.
 
 ## 3. Write the plan
@@ -83,12 +85,13 @@ user confirms its commit.
 
 ## 4. Review page
 
-Resolve `REVIEW` first: `.claude/scripts/review.py` if this project has it,
-otherwise `~/.claude/scripts/review.py`. Then run these in Bash:
+Resolve `REVIEW` first: `.agents/scripts/review.py` if this project has it,
+otherwise `~/.agents/scripts/review.py`. Then run these in the shell:
 
 1. `python3 $REVIEW render ai/plans/<name>.md`
-2. `python3 $REVIEW serve ai/plans/<name>.html --once`, in the background
-   (`run_in_background`).
+2. `python3 $REVIEW serve ai/plans/<name>.html --once`.
+   - Claude Code: run it in the background (`run_in_background`).
+   - Codex: run it in the foreground; the session waits until the user saves.
 
 Do not write HTML yourself or publish an artifact. The page comes only from the
 script.

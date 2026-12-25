@@ -12,7 +12,7 @@ from that.
 
 ## Phase structure
 
-0. **Orient** — read `CLAUDE.md` (if present) and skim the existing codebase's
+0. **Orient** — read `AGENTS.md` (if present) and skim the existing codebase's
    conventions before writing anything. Don't assume patterns from memory;
    confirm them against the actual files. When researching external sites or
    competitors (e.g., design patterns, navigation), use browser automation to
@@ -35,8 +35,9 @@ from that.
    Implement. Reviews the whole branch diff against the spec, plan, and contract,
    and opens a review page of findings. Never fixes code; accepted fixes go back
    through Implement as new checkpoints. Skip it for small changes. The review
-   runs in a subagent on a higher-grade model (Opus); the main session keeps its
-   own model.
+   runs in a fresh-context subagent; the main session keeps its own model.
+   - Claude Code: a subagent on a higher-grade model (Opus).
+   - Codex: a subagent if one is available, otherwise inline in the session.
 4. **Self-Verify** — run tests, linter, and build/typecheck. Confirm what each
    command actually verifies rather than what it appears to; bundlers commonly
    strip types without checking them, so a green build is not a green
@@ -56,15 +57,17 @@ from that.
 
 Spec and plan files are reviewed in the browser, not in chat. The markdown is
 the record; the page is the view. Resolve the script first: `REVIEW` is
-`.claude/scripts/review.py` if this project has it, otherwise
-`~/.claude/scripts/review.py`. It uses only the Python standard library.
+`.agents/scripts/review.py` if this project has it, otherwise
+`~/.agents/scripts/review.py`. It uses only the Python standard library.
 
 1. **Render:** `python3 $REVIEW render ai/<dir>/<name>.md`
    writes the `.html` next to it.
-2. **Serve:** run `python3 $REVIEW serve ai/<dir>/<name>.html --once`
-   in the background (`run_in_background`). Tell the user the URL
-   (`http://127.0.0.1:8765/`) in one line. The command exits after the first
-   save, which notifies you.
+2. **Serve:** run `python3 $REVIEW serve ai/<dir>/<name>.html --once`.
+   Tell the user the URL (`http://127.0.0.1:8765/`) in one line. The command
+   exits after the first save.
+   - Claude Code: run it in the background (`run_in_background`); its exit
+     notifies you.
+   - Codex: run it in the foreground; the session waits until the user saves.
 3. **Apply:** when the server exits, run `python3 $REVIEW apply
    ai/<dir>/<name>.md`. This writes answers into the markdown as
    `  - Answer: ...` lines under each question, deletes the answers file, and
@@ -99,7 +102,7 @@ single record. Don't edit the `.html` or `.answers.json` by hand.
 - **Checkpoints bound scope, not just timing.** Every changed line in a
   checkpoint should trace to its plan entry. Don't improve adjacent code,
   reformat, or refactor what isn't broken along the way — that noise is what
-  makes a checkpoint impossible to review or revert cleanly. See `CLAUDE.md`
+  makes a checkpoint impossible to review or revert cleanly. See `AGENTS.md`
   for the full behavioral rules.
 - A feature branch is worth preferring even when working solo, but creating it
   is the user's call — suggest it, don't run it.

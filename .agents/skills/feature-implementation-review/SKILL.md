@@ -1,9 +1,11 @@
 ---
-description: Optional whole-feature review after /feature-implement — checks the branch diff against the spec, plan and contract, and writes findings to a review page for you to act on.
+name: feature-implementation-review
+description: Optional whole-feature review after /feature-implement — checks the branch diff against the spec, plan and contract, and writes findings to a review page for you to act on. Run only when the user asks for it.
 argument-hint: Feature name or plan md file
+disable-model-invocation: true
 ---
 
-# /feature-implementation-review $ARGUMENTS
+# /feature-implementation-review
 
 Optional. Not part of the required ASDD phases. Run it after `/feature-implement`
 has finished checkpoints, on the whole feature rather than one checkpoint. This
@@ -12,7 +14,7 @@ or commit.
 
 ## 1. Locate the plan
 
-`$ARGUMENTS` identifies the feature. Search `ai/plans/` for a matching plan, and
+The text the user gave with this command identifies the feature. Search `ai/plans/` for a matching plan, and
 read it together with its spec in `ai/feature-specs/`.
 
 - No plan → stop and tell the user to run `/feature-plan` first.
@@ -33,18 +35,21 @@ Read git state only. Never create, switch, delete or commit branches.
 
 ## 3. Review
 
-Run the review in a subagent on a higher-grade model: call the Agent tool with
-`model: "opus"`. The main session keeps its own model, so there is nothing to
-switch back.
+Run the review in a subagent. The main session keeps its own model, so there
+is nothing to switch back.
+
+- Claude Code: call the Agent tool with `model: "opus"`.
+- Codex: spawn a subagent if one is available. If not, run the review inline,
+  judging only from the artifacts listed below.
 
 The subagent starts with a fresh context. Its prompt must include only: the
 branch diff, the spec, the plan, the contract (if the plan names one), and the
-project's `CLAUDE.md`. Do not include the implementation discussion from this
+project's `AGENTS.md`. Do not include the implementation discussion from this
 chat. Ask it to return findings in the format in section 4, with file and line
 for each.
 
 Review the diff against the spec, the plan, the contract (if the plan names one),
-and the project's `CLAUDE.md`. Check:
+and the project's `AGENTS.md`. Check:
 
 - **Plan trace:** each changed file belongs to a checkpoint's file list. Anything
   else is a finding.
@@ -91,12 +96,13 @@ Write `ai/reviews/<name>.md` in this format:
 ```
 
 Then open the review page, the same way `/feature-spec` and `/feature-plan` do.
-`REVIEW` is the review script: `.claude/scripts/review.py` if this project has
-it, otherwise `~/.claude/scripts/review.py`.
+`REVIEW` is the review script: `.agents/scripts/review.py` if this project has
+it, otherwise `~/.agents/scripts/review.py`.
 
 1. `python3 $REVIEW render ai/reviews/<name>.md`
-2. `python3 $REVIEW serve ai/reviews/<name>.html --once`, in
-   the background (`run_in_background`).
+2. `python3 $REVIEW serve ai/reviews/<name>.html --once`.
+   - Claude Code: run it in the background (`run_in_background`).
+   - Codex: run it in the foreground; the session waits until the user saves.
 
 Each finding has an answer box. The user writes `fix` or `skip`, with a reason.
 
